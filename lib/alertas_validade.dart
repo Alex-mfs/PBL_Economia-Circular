@@ -1,3 +1,5 @@
+import 'utilizador.dart';
+
 class AlertaValidade {
   final int idAlimento;
   final String nome;
@@ -32,6 +34,11 @@ class AlertasValidade {
   final Future<List<dynamic>> Function(String, {Map<String, dynamic>? params}) rpc;
 
   const AlertasValidade(this.rpc);
+
+  Future<List<AlertaValidade>> listarPara(Utilizador utilizador, int idHabitacao) async {
+    if (!utilizador.alertasAtivos) return [];
+    return listar(idHabitacao, utilizador.antecedenciaAlertasDias);
+  }
 
   Future<List<AlertaValidade>> listar(int idHabitacao, int dias) async {
     if (dias < 0) {
