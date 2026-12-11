@@ -5,12 +5,12 @@ skinparam Linetype polyline
 hide empty members
 top to bottom direction
 package "Utilizadores e casas" {
-    class User {
+    class Utilizador {
         -id: Integer
         -nome: String
         -email: String
-        -password: String [0..1]
-        -alertas: Boolean
+        -passwordHash: String [0..1]
+        -alertasAtivos: Boolean
         -antecedenciaAlertasDias: Integer
         -/totalPontos: Integer
         +atualizarPerfil(nome, email): void
