@@ -30,11 +30,62 @@ class AlimentoRegistado {
   }
 }
 
+class Consumo {
+  final int idUtilizador;
+  final int idAlimento;
+  final num quantidade;
+  final DateTime data;
+
+  const Consumo(this.idUtilizador, this.idAlimento, this.quantidade, this.data);
+}
+
 class Despensa {
   final List<AlimentoRegistado> alimentos;
 
-  /// Agrupa os lotes disponíveis para consulta.
-  const Despensa(this.alimentos);
+  final List<Consumo> consumos;
+
+  const Despensa(this.alimentos, {this.consumos = const []});
+
+  /// Devolve a despensa atualizada com o consumo na unidade do lote.
+  Despensa consumir({
+    required int idHabitacao,
+    required int idAlimento,
+    required int idUtilizador,
+    required num quantidade,
+  }) {
+    final indice = alimentos.indexWhere(
+      (a) => a.id == idAlimento && a.disponivelEm(idHabitacao),
+    );
+    if (indice == -1) throw StateError('Lote indisponível nesta habitação.');
+
+    final lote = alimentos[indice];
+    final restante = _centesimos(lote.quantidade) - _centesimos(quantidade);
+    if (restante < 0) throw ArgumentError('Quantidade superior à disponível.');
+
+    final lotes = List.of(alimentos);
+    lotes[indice] = AlimentoRegistado(
+      id: lote.id,
+      idHabitacao: lote.idHabitacao,
+      nome: lote.nome,
+      quantidade: restante / 100,
+      unidade: lote.unidade,
+      validade: lote.validade,
+      estado: restante == 0 ? 'consumido' : 'disponivel',
+    );
+    final consumo = Consumo(idUtilizador, idAlimento, quantidade, DateTime.now());
+    return Despensa(lotes, consumos: [...consumos, consumo]);
+  }
+
+  static int _centesimos(num valor) {
+    if (!valor.isFinite || valor <= 0 || valor > 99999999.99) {
+      throw ArgumentError.value(valor, 'quantidade');
+    }
+    final centesimos = (valor * 100).round();
+    if (centesimos / 100 != valor) {
+      throw ArgumentError('Indica no máximo duas casas decimais.');
+    }
+    return centesimos;
+  }
 
   /// Lista os alimentos da casa pela ordem em que perdem a validade.
   List<AlimentoRegistado> listar(int idHabitacao) {
