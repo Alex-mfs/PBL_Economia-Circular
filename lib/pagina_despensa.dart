@@ -1,6 +1,9 @@
 import 'package:material_ui/material_ui.dart';
+
 import 'consumo_dialog.dart';
 import 'despensa.dart';
+import 'novo_alimento.dart';
+import 'quantidade.dart';
 
 enum Filtro { todos, proximos, expirados }
 
@@ -28,6 +31,27 @@ class PaginaDespensa extends StatefulWidget {
 class _PaginaDespensaState extends State<PaginaDespensa> {
   late Despensa despensa = widget.inicial;
   Filtro filtro = Filtro.todos;
+
+  Future<void> adicionar() async {
+    final lote = await Navigator.push<NovoLote>(
+      context,
+      MaterialPageRoute(builder: (_) => const NovoAlimento()),
+    );
+    if (!mounted || lote == null) return;
+    setState(() {
+      despensa = despensa.adicionar(
+        idHabitacao: widget.idHabitacao,
+        nome: lote.nome,
+        quantidade: lote.quantidade,
+        unidade: lote.unidade,
+        validade: lote.validade,
+      );
+      filtro = Filtro.todos;
+    });
+    ScaffoldMessenger.of(context)
+      ..clearSnackBars()
+      ..showSnackBar(SnackBar(content: Text('${lote.nome} na despensa')));
+  }
 
   Future<void> consumir(AlimentoRegistado lote) async {
     final quantidade = await pedirConsumo(context, lote);
@@ -89,11 +113,19 @@ class _PaginaDespensaState extends State<PaginaDespensa> {
                 const SizedBox(height: 12),
                 Text(
                   'A minha despensa',
-                  style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                    fontWeight: FontWeight.bold,
-                  ),
+                  style: Theme.of(context).textTheme.headlineMedium
+                      ?.copyWith(fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: 16),
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: FilledButton.icon(
+                    onPressed: adicionar,
+                    icon: const Icon(Icons.add),
+                    label: const Text('Adicionar alimento'),
+                  ),
+                ),
+                const SizedBox(height: 12),
                 Wrap(
                   spacing: 8,
                   children: [
@@ -123,9 +155,8 @@ class _PaginaDespensaState extends State<PaginaDespensa> {
   }
 
   Widget linha(AlimentoRegistado lote, int dias) {
-    final data = MaterialLocalizations.of(
-      context,
-    ).formatShortDate(lote.validade);
+    final data = MaterialLocalizations.of(context)
+        .formatShortDate(lote.validade);
     final prazo = switch (dias) {
       < 0 => 'Fora de prazo',
       0 => 'Expira hoje',
