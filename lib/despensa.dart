@@ -46,6 +46,35 @@ class Despensa {
 
   const Despensa(this.alimentos, {this.consumos = const []});
 
+  Despensa adicionar({
+    required int idHabitacao,
+    required String nome,
+    required num quantidade,
+    required String unidade,
+    required DateTime validade,
+  }) {
+    if (nome.trim().isEmpty) throw ArgumentError('Indica o alimento.');
+    _centesimos(quantidade);
+    if (unidade == 'un.' && quantidade != quantidade.round()) {
+      throw ArgumentError('Indica unidades inteiras.');
+    }
+
+    var id = 1;
+    for (final lote in alimentos) {
+      if (lote.id >= id) id = lote.id + 1;
+    }
+    final novo = AlimentoRegistado(
+      id: id,
+      idHabitacao: idHabitacao,
+      nome: nome.trim(),
+      quantidade: quantidade,
+      unidade: unidade,
+      validade: validade,
+      estado: 'disponivel',
+    );
+    return Despensa([...alimentos, novo], consumos: consumos);
+  }
+
   /// Devolve a despensa atualizada com o consumo na unidade do lote.
   Despensa consumir({
     required int idHabitacao,
